@@ -1,0 +1,64 @@
+[build-system]
+requires = [
+    "setuptools>=61",
+    "wheel",
+    "Cython>=3.0.0",
+    "numpy>=1.20.0",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minepy"
+version = "1.2.6"
+description = "minepy - Maximal Information-based Nonparametric Exploration"
+readme = "README.rst"
+license = "GPL-3.0-or-later"
+authors = [
+    {name = "Davide Albanese", email = "davide.albanese@gmail.com"}
+]
+maintainers = [
+    {name = "Davide Albanese", email = "davide.albanese@gmail.com"}
+]
+keywords = ["mine", "maximal information coefficient", "mutual information"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research", 
+    "Programming Language :: C",
+    "Programming Language :: C++",
+    "Programming Language :: Cython",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Information Analysis"
+]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.20.0",
+]
+
+[project.urls]
+Documentation = "http://minepy.readthedocs.io"
+Repository = "https://github.com/minepy/minepy"
+"Bug Reports" = "https://github.com/minepy/minepy/issues"
+
+[project.optional-dependencies]
+dev = [
+    "Cython>=3.0.0",
+    "pytest",
+    "sphinx>=1.4.3",
+]
+docs = [
+    "sphinx>=1.4.3",
+]
+
+[tool.setuptools]
+packages = ["minepy"]
+
+[tool.setuptools.package-data]
+minepy = ["*.pxd"]

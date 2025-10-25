@@ -1,11 +1,44 @@
+# Compiled files and build artifacts
 *.[oa]
 *.pyc
+*.pyo
+*.so
+*.dll
+*.dylib
 *~
+
+# System files
 .DS_Store
+Thumbs.db
+
+# Build directories
 build/
-docs/build/
 dist/
+docs/build/
+*.egg-info/
+.eggs/
+
+# Generated Cython C files
+minepy/*.c
+!libmine/*.c  # Keep the original C library files
+
+# Python cache and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.tox/
+.coverage
+.pytest_cache/
+venv/
+env/
+.env
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Packaging
 MANIFEST
-minepy.egg-info
-.vscode
-.eggs
+*.whl
