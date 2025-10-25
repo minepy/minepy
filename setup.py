@@ -1,55 +1,66 @@
 from setuptools import setup, Extension
 from setuptools.command.build_ext import build_ext
-from pkg_resources import get_platform
+import platform
+import numpy
 
 
-# import numpy only when it is needed
 class build_ext_custom(build_ext):
-    def run(self):
-        import numpy
-        self.include_dirs.append(numpy.get_include())
-        build_ext.run(self)
+    def build_extensions(self):
+        # Add numpy include directory
+        numpy_include = numpy.get_include()
+        for ext in self.extensions:
+            ext.include_dirs.append(numpy_include)
+        
+        # Set compiler flags based on platform
+        if platform.system() == "Windows":
+            libraries = []
+        else:
+            libraries = ['m']
+            
+        for ext in self.extensions:
+            ext.libraries.extend(libraries)
+            
+        super().build_extensions()
 
-if get_platform() == "win32" or get_platform() == "win-amd64":
-    libraries = []
-else:
-    libraries = ['m']
 
-ext_modules = [
-    Extension("minepy.mine",
-              ["minepy/mine.c", "libmine/mine.c"],
-              libraries=libraries,
-              extra_compile_args=['-Wall'])
-    ]
+def get_extensions():
+    """Configure Cython extensions"""
+    try:
+        from Cython.Build import cythonize
+        
+        # Define the extension using .pyx source
+        extensions = [
+            Extension(
+                "minepy.mine",
+                sources=["minepy/mine.pyx", "libmine/mine.c"],
+                include_dirs=[],  # Will be populated in build_extensions
+                libraries=[],     # Will be populated in build_extensions
+                extra_compile_args=['-Wall'] if platform.system() != "Windows" else []
+            )
+        ]
+        
+        # Cythonize the extensions
+        return cythonize(
+            extensions,
+            compiler_directives={
+                'language_level': 3,
+                'embedsignature': True,
+            }
+        )
+        
+    except ImportError:
+        # Fallback to pre-compiled C files if Cython is not available
+        # This should not happen with pyproject.toml build requirements
+        raise ImportError(
+            "Cython is required to build this package. "
+            "Please install Cython>=3.0.0"
+        )
 
-classifiers = [
-    'Development Status :: 5 - Production/Stable',
-    'Intended Audience :: Science/Research',
-    'License :: OSI Approved :: GNU General Public License (GPL)',
-    'Programming Language :: C',
-    'Programming Language :: C++',
-    'Programming Language :: Cython',
-    'Programming Language :: Python',
-    'Programming Language :: Python :: 3',
-    'Programming Language :: Other',
-    'Operating System :: OS Independent'
-    ]
 
-setup(name = 'minepy',
-      version='1.2.6',
-      description='minepy - Maximal Information-based Nonparametric Exploration',
-      long_description=open('README.rst').read(),
-      author='Davide Albanese',
-      author_email='davide.albanese@gmail.com',
-      maintainer='Davide Albanese',
-      maintainer_email='davide.albanese@gmail.com',
-      url='http://minepy.readthedocs.io',
-      download_url='http://minepy.readthedocs.io',
-      license='GPLv3',
-      packages=['minepy'],
-      setup_requires = ['numpy >= 1.3.0'],
-      install_requires = ['numpy >= 1.3.0'],
-      classifiers=classifiers,
-      ext_modules=ext_modules,
-      cmdclass = {'build_ext': build_ext_custom}
-    )
+ext_modules = get_extensions()
+
+# Setup configuration - metadata is now in pyproject.toml
+setup(
+    ext_modules=ext_modules,
+    cmdclass={'build_ext': build_ext_custom}
+)
