@@ -1,6 +1,6 @@
 from setuptools import setup, Extension
 from setuptools.command.build_ext import build_ext
-from pkg_resources import get_platform
+import platform
 
 
 # import numpy only when it is needed
@@ -10,7 +10,7 @@ class build_ext_custom(build_ext):
         self.include_dirs.append(numpy.get_include())
         build_ext.run(self)
 
-if get_platform() == "win32" or get_platform() == "win-amd64":
+if platform.system() == "Windows" or platform.machine() == 'AMD64':
     libraries = []
 else:
     libraries = ['m']
@@ -35,8 +35,8 @@ classifiers = [
     'Operating System :: OS Independent'
     ]
 
-setup(name = 'minepy',
-      version='1.2.6',
+setup(name='minepy',
+      version='1.2.7',
       description='minepy - Maximal Information-based Nonparametric Exploration',
       long_description=open('README.rst').read(),
       author='Davide Albanese',
@@ -47,9 +47,9 @@ setup(name = 'minepy',
       download_url='http://minepy.readthedocs.io',
       license='GPLv3',
       packages=['minepy'],
-      setup_requires = ['numpy >= 1.3.0'],
-      install_requires = ['numpy >= 1.3.0'],
+      setup_requires=['numpy >= 1.3.0'],
+      install_requires=['numpy >= 1.3.0'],
       classifiers=classifiers,
       ext_modules=ext_modules,
-      cmdclass = {'build_ext': build_ext_custom}
+      cmdclass={'build_ext': build_ext_custom}
     )
